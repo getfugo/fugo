@@ -67,7 +67,7 @@ impl<'r, 'a> Renderer<'r, 'a> {
                 self.out.push_str("<dt");
                 if let Some(id) = self.doc.extra(n).and_then(|e| e.id.as_deref()) {
                     self.out.push_str(" id=\"");
-                    escape::html(&mut self.out, id);
+                    escape::attr(&mut self.out, id);
                     self.out.push('"');
                 }
                 self.out.push('>');
@@ -122,7 +122,7 @@ impl<'r, 'a> Renderer<'r, 'a> {
                 Ok(Walk::Children)
             }
             NodeValue::Text(t) => {
-                escape::html(&mut self.out, &t);
+                escape::text(&mut self.out, &t);
                 Ok(Walk::Done)
             }
             NodeValue::SoftBreak => {
@@ -141,7 +141,7 @@ impl<'r, 'a> Renderer<'r, 'a> {
             }
             NodeValue::Code(c) => {
                 self.out.push_str("<code>");
-                escape::html(&mut self.out, &c.literal);
+                escape::text(&mut self.out, &c.literal);
                 self.out.push_str("</code>");
                 Ok(Walk::Done)
             }

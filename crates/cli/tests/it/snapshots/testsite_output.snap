@@ -23,7 +23,7 @@ expression: snap
 <img src="https://example.org/img/a.png" srcset="https://example.org/img/a.png 1x, https://example.org/img/a@2x.png 2x" alt="a" class="img responsive">
 </nav>
 <main><p>About <span class="raw-html" id="raw">raw</span>. <a href="https://example.org/docs/a/">Rel</a> <a href="https://example.org/x">Abs</a></p>
-<pre><code class="language-html">&lt;div class=&quot;fenced&quot;&gt;
+<pre><code class="language-html">&lt;div class="fenced"&gt;
 </code></pre>
 </main>
 <ul class="tags"><li><a href="https://example.org/tags/a/">a (1)</a></li><li><a href="https://example.org/tags/b/">b (2)</a></li><li><a href="https://example.org/tags/c/">c (1)</a></li></ul>
@@ -276,7 +276,7 @@ a { color : red }
       <link>https://example.org/about/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       <guid>https://example.org/about/</guid>
-      <description>&lt;p&gt;About &lt;span class=&#34;raw-html&#34; id=&#34;raw&#34;&gt;raw&lt;/span&gt;. &lt;a href=&#34;https://example.org/docs/a/&#34;&gt;Rel&lt;/a&gt; &lt;a href=&#34;https://example.org/x&#34;&gt;Abs&lt;/a&gt;&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-html&#34;&gt;&amp;lt;div class=&amp;quot;fenced&amp;quot;&amp;gt;&#xA;&lt;/code&gt;&lt;/pre&gt;</description>
+      <description>&lt;p&gt;About &lt;span class=&#34;raw-html&#34; id=&#34;raw&#34;&gt;raw&lt;/span&gt;. &lt;a href=&#34;https://example.org/docs/a/&#34;&gt;Rel&lt;/a&gt; &lt;a href=&#34;https://example.org/x&#34;&gt;Abs&lt;/a&gt;&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code class=&#34;language-html&#34;&gt;&amp;lt;div class=&#34;fenced&#34;&amp;gt;&#xA;&lt;/code&gt;&lt;/pre&gt;</description>
     </item>
   </channel>
 </rss>
@@ -653,7 +653,7 @@ a { color : red }
 </nav>
 <main><p>Home with <a href="https://example.org/about/">a link</a> and <img src="https://example.org/img/x.png" alt="img">.</p>
 <article class="summary"><a href="https://example.org/about/">About</a><p>About <span class="raw-html" id="raw">raw</span>. <a href="https://example.org/docs/a/">Rel</a> <a href="https://example.org/x">Abs</a></p>
-<pre><code class="language-html">&lt;div class=&quot;fenced&quot;&gt;
+<pre><code class="language-html">&lt;div class="fenced"&gt;
 </code></pre> 6 1</article>
 </main>
 <ul class="tags"><li><a href="https://example.org/tags/a/">a (1)</a></li><li><a href="https://example.org/tags/b/">b (2)</a></li><li><a href="https://example.org/tags/c/">c (1)</a></li></ul>

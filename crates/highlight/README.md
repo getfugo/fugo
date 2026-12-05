@@ -95,7 +95,8 @@ prefix. Invalid values are errors (`OptionsError`).
   class="{wrapperClass} {class}" attrs>`, `<pre tabindex="0">`, `<code class="language-x"
   data-lang="x">`, `hl_inline`'s `<code class="code-inline language-x">`). Fences get a final
   newline (Go's code block renderer); the function does not. Code without a lexer is escaped
-  as is (Go's plain `<pre><code>`).
+  as is (Go's plain `<pre><code>`). Code is escaped as text (`& < >`), its quotes written as
+  they are; attribute values as Go's `html.EscapeString`.
 
 ## Acceptance
 
@@ -228,6 +229,9 @@ FUGO_HL_XML2RUST=$C/styles:crates/highlight/src/styles \
 - **Haxe's pre-processor stack** copies the state stack where Go keeps a slice that can alias it.
 - **Fence attributes** are written in key order (markup's attribute `Map` is sorted; Go keeps
   source order), and the `class` value is escaped (Go writes it raw).
+- **Quotes in code** are written as they are, as in Markdown text and code spans; Chroma (and
+  Go's plain `<pre><code>`) writes them as `&#34;` and `&#39;`. The tests compare with Chroma's
+  HTML after writing ours that way (`ssg_testkit::fixture::chroma_code_quotes`).
 
 ## Fixtures (`tests/data/`)
 

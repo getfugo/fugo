@@ -14,8 +14,21 @@ use ssg_base::{Map, Value};
 use crate::options::{CodeLayout, LineNumberLayout, Options, Styling};
 use crate::token::TokenType;
 
-/// Go's `html.EscapeString`.
-pub(crate) fn escape(out: &mut String, s: &str) {
+/// Code, escaped as text content: `& < >`. Quotes are written as they are (Chroma writes them
+/// as `&#34;` and `&#39;`), as in Markdown text and code spans.
+fn escape_code(out: &mut String, s: &str) {
+    for c in s.chars() {
+        match c {
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '&' => out.push_str("&amp;"),
+            _ => out.push(c),
+        }
+    }
+}
+
+/// An attribute value, escaped as Go's `html.EscapeString` does.
+fn escape_attr(out: &mut String, s: &str) {
     for c in s.chars() {
         match c {
             '<' => out.push_str("&lt;"),
@@ -28,18 +41,18 @@ pub(crate) fn escape(out: &mut String, s: &str) {
     }
 }
 
-/// Code without a known lexer: escaped, in Go's `<pre><code>` (no `<div>`) or inline code.
+/// Code without a known lexer: escaped as text, in Go's `<pre><code>` (no `<div>`) or inline code.
 pub(crate) fn plain(code: &str, lang: &str, layout: CodeLayout) -> String {
     let mut out = String::with_capacity(code.len() + 64);
     match layout {
         CodeLayout::Inline => {
             inline_code_start(&mut out, lang);
-            escape(&mut out, code);
+            escape_code(&mut out, code);
             out.push_str("</code>");
         }
         CodeLayout::Block => {
             pre_start(&mut out, lang, "");
-            escape(&mut out, code);
+            escape_code(&mut out, code);
             out.push_str("</code></pre>");
         }
     }
@@ -214,10 +227,10 @@ impl Block<'_> {
             for (t, text) in line_tokens {
                 let attr = self.attr(*t, "");
                 if attr.is_empty() {
-                    escape(&mut out, text);
+                    escape_code(&mut out, text);
                 } else {
                     let _ = write!(out, "<span{attr}>");
-                    escape(&mut out, text);
+                    escape_code(&mut out, text);
                     out.push_str("</span>");
                 }
             }
@@ -252,12 +265,12 @@ impl Block<'_> {
             .find(|(k, _)| *k == "class")
         {
             out.push(' ');
-            escape(out, &attr_value(class));
+            escape_attr(out, &attr_value(class));
         }
         out.push('"');
         for (k, v) in attrs.filter(|(k, _)| !k.eq_ignore_ascii_case("class")) {
             let _ = write!(out, " {k}=\"");
-            escape(out, &attr_value(v));
+            escape_attr(out, &attr_value(v));
             out.push('"');
         }
         out.push('>');

@@ -5,6 +5,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 use ssg_markup::{Heading, NoHooks, TocOptions};
+use ssg_testkit::fixture::go_text_quotes;
 
 use super::super::comrak_spike::normalize::{Fold, normalize};
 use super::{
@@ -78,7 +79,7 @@ fn same_tree(want: &[TocHeading], got: &[Heading]) -> bool {
         && want.iter().zip(got).all(|(w, g)| {
             text(&w.id) == g.id
                 && w.level == i64::from(g.level)
-                && text(&w.title) == g.html
+                && go_text_quotes(&text(&w.title)) == g.html
                 && same_tree(&w.headings, &g.children)
         })
 }
@@ -136,7 +137,12 @@ fn table_of_contents() {
             }
             let wi: Vec<String> = want.identifiers.iter().flatten().map(text).collect();
             idents += usize::from(wi == got.fragments.identifiers);
-            let wv: Vec<String> = want.html.iter().flatten().map(text).collect();
+            let wv: Vec<String> = want
+                .html
+                .iter()
+                .flatten()
+                .map(|h| go_text_quotes(&text(h)))
+                .collect();
             let gv: Vec<String> = variants(o.toc).iter().map(|t| got.toc.to_html(t)).collect();
             if wv == gv {
                 htmls += 1;

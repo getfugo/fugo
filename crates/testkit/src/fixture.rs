@@ -15,6 +15,10 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
+mod go_output;
+
+pub use go_output::*;
+
 /// A fixture that cannot be read or decoded.
 #[derive(Debug, thiserror::Error)]
 pub enum FixtureError {
@@ -136,26 +140,6 @@ pub fn legacy_docs() -> PathBuf {
 /// The base name of the Go program's configuration file (`<name>.toml`, …) as the oracles
 /// recorded it. fugo reads no file of that name as configuration.
 pub const GO_CONFIG_NAME: &str = "hugo";
-
-/// A file of the Go build's recorded output as this program writes it: the RSS `<generator>`
-/// names the program that built the feed (`build.name`), so the recorded name is replaced with
-/// this program's. Everything else is unchanged.
-#[must_use]
-pub fn go_output_as_built_here(text: &str) -> String {
-    const OPEN: &str = "<generator>";
-    const CLOSE: &str = "</generator>";
-    let mut out = String::with_capacity(text.len());
-    let mut rest = text;
-    while let Some(i) = rest.find(OPEN) {
-        let after = &rest[i + OPEN.len()..];
-        let Some(j) = after.find(CLOSE) else { break };
-        out.push_str(&rest[..i + OPEN.len()]);
-        out.push_str(ssg_base::APP_NAME);
-        rest = &after[j..];
-    }
-    out.push_str(rest);
-    out
-}
 
 /// The path a site file the Go oracles recorded has in a local site: a configuration file
 /// named [`GO_CONFIG_NAME`]`.<ext>` (the project's, a configuration directory's or a theme's)

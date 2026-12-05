@@ -1,16 +1,27 @@
-//! HTML and URL escaping as goldmark writes it.
+//! HTML and URL escaping: text content escapes only what HTML needs there, attribute values
+//! their quote too.
 
 use ssg_base::Value;
 
-/// Escapes `& < > "` (text and attribute values).
-pub(crate) fn html(out: &mut String, s: &str) {
+/// Escapes text content: `& < >`. Quotes are written as they are; outside an attribute value
+/// they need no escape.
+pub(crate) fn text(out: &mut String, s: &str) {
+    escape(out, s, false);
+}
+
+/// Escapes an attribute value: `& < > "`.
+pub(crate) fn attr(out: &mut String, s: &str) {
+    escape(out, s, true);
+}
+
+fn escape(out: &mut String, s: &str, quote: bool) {
     let mut last = 0;
     for (i, c) in s.char_indices() {
         let rep = match c {
             '&' => "&amp;",
             '<' => "&lt;",
             '>' => "&gt;",
-            '"' => "&quot;",
+            '"' if quote => "&quot;",
             '\0' => "\u{fffd}",
             _ => continue,
         };
@@ -36,7 +47,7 @@ pub(crate) fn url(out: &mut String, s: &str) {
             enc.push_str(&format!("%{b:02X}"));
         }
     }
-    html(out, &enc);
+    attr(out, &enc);
 }
 
 /// A value as written in an HTML attribute.
@@ -64,7 +75,7 @@ pub(crate) fn all_attrs(out: &mut String, attrs: &[(String, Value)]) {
         out.push_str(k);
         out.push_str("=\"");
         if !matches!(v, Value::Array(_) | Value::Map(_)) {
-            html(out, &value_text(v));
+            attr(out, &value_text(v));
         }
         out.push('"');
     }
@@ -126,7 +137,7 @@ pub(crate) fn attrs(out: &mut String, attrs: &[(String, Value)], extra: &[&str])
         out.push(' ');
         out.push_str(k);
         out.push_str("=\"");
-        html(out, &value_text(v));
+        attr(out, &value_text(v));
         out.push('"');
     }
 }

@@ -35,6 +35,10 @@ canonicalised: the store reduces them (percent-decoding, host, query) to its own
   2000 bytes up to the closing quote; every root-relative candidate is rewritten and white
   space collapses to single spaces). The prefix's own path (`docs/`) is dropped when the URL
   repeats it. HTML quotes are `"` `'`, RSS quotes `&#34;` `&#39;`. Aliases are HTML outputs.
+  A candidate in the content of a `<pre>` or `<code>` element (`&lt;pre&gt;` in RSS; any
+  case; `canonify/code.rs`) is a code example and stays as written; the element's own
+  attributes are rewritten. Go rewrote a code example's URL when its quote was `'` or missing
+  (goldmark and Chroma escaped `"`); none of the oracle's cases has one.
 - **HTML elements** (`elements.rs`, for `purge_css`): html5gum tokens; every start tag (lower-cased), `id` values,
   `class` and `*transition*` attribute words, and Vue/Alpine `:class` bindings (object keys, or
   single-quoted words). The content of `pre`, `textarea`, `script` and `style` is skipped.

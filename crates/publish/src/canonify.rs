@@ -13,13 +13,20 @@
 //!
 //! HTML outputs use `"` and `'` as quotes; RSS uses their entity forms `&#34;` and `&#39;`,
 //! because feed content is escaped HTML.
+//!
+//! A candidate in the content of a `<pre>` or `<code>` element (`&lt;pre&gt;` in a feed) is
+//! left alone: it is a code example (highlighted or not), and its URL is shown as written. The
+//! Go implementation rewrote one there when goldmark or Chroma had not escaped its quote.
 
 use std::borrow::Cow;
+use std::ops::Range;
 use std::sync::LazyLock;
 
 use aho_corasick::{AhoCorasick, Input};
 use ssg_base::paths::OutputPath;
 use ssg_base::url::UrlRef;
+
+mod code;
 
 /// The quote spelling of an output.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -118,7 +125,21 @@ impl UrlRewriter {
         // `copied`: input before it is in `out`; `cursor`: where the next prefix search starts.
         let mut copied = 0;
         let mut cursor = 0;
+        // The content of the next code element, looked for at the first candidate.
+        let mut code: Option<Option<Range<usize>>> = None;
         while let Some(m) = FINDER.find(Input::new(input).span(cursor..input.len())) {
+            let next_code = code.get_or_insert_with(|| code::next(input, 0, quoting));
+            while let Some(end) = next_code
+                .as_ref()
+                .filter(|c| c.end <= m.start())
+                .map(|c| c.end)
+            {
+                *next_code = code::next(input, end, quoting);
+            }
+            if let Some(c) = next_code.as_ref().filter(|c| c.start <= m.start()) {
+                cursor = c.end;
+                continue;
+            }
             let after = m.end();
             let rewritten = match PREFIXES[m.pattern().as_usize()].1 {
                 Candidate::Single => self.single(input, after, quoting),
@@ -305,6 +326,27 @@ mod tests {
         );
         assert_eq!(rw(b, "<img srcset=/a.png>"), "<img srcset=/a.png>");
         assert_eq!(rw(b, r#"<a HREF="/x">"#), r#"<a HREF="/x">"#);
+        // Code examples are shown as written; the code element's own attributes are not code.
+        assert_eq!(
+            rw(
+                b,
+                r#"<p><code>&lt;a href="/x"&gt;</code> <a href="/y"></p><pre data-src="/z"><code class="language-html">&lt;img src='/a'&gt; src=/b</code></PRE> <img src="/c">"#
+            ),
+            r#"<p><code>&lt;a href="/x"&gt;</code> <a href="https://shop.example/y"></p><pre data-src="https://shop.example/z"><code class="language-html">&lt;img src='/a'&gt; src=/b</code></PRE> <img src="https://shop.example/c">"#
+        );
+        assert_eq!(
+            rw(b, r#"<code>src="/x"<codex href="/y"></code><pre>href="/z""#),
+            r#"<code>src="/x"<codex href="/y"></code><pre>href="/z""#
+        );
+        assert_eq!(
+            UrlRewriter::new(b)
+                .rewrite_str(
+                    "&lt;code&gt;src=&#34;/x&#34;&lt;/code&gt; &lt;a href=&#34;/y&#34;&gt;",
+                    Quoting::Xml
+                )
+                .into_owned(),
+            "&lt;code&gt;src=&#34;/x&#34;&lt;/code&gt; &lt;a href=&#34;https://shop.example/y&#34;&gt;"
+        );
         assert_eq!(
             rw("https://example.org/docs/", r#"href="/docs/a""#),
             r#"href="https://example.org/docs/a""#

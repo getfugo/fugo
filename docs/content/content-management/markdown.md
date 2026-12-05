@@ -55,8 +55,9 @@ the alert as it likes; this documentation draws them as callouts.
 ## Typographer
 
 `[markup.goldmark.extensions.typographer] disable = true` turns the typographer off: quotes,
-dashes and ellipses are left as written. A `"` in text is still escaped as `&quot;`, as
-goldmark does, and browsers show it as `"`.
+dashes and ellipses are left as written. In text and code, highlighted or not, fugo escapes
+only `&`, `<` and `>`, so a `"` or `'` is written as is, with the typographer on or off; a `"`
+is escaped only inside an attribute value, such as a link's title or an image's alt text.
 
 To change what a construct becomes instead, set its replacement: `leftSingleQuote`,
 `rightSingleQuote`, `leftDoubleQuote`, `rightDoubleQuote`, `apostrophe`, `enDash`, `emDash`,

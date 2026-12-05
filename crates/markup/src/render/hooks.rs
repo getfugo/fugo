@@ -50,7 +50,7 @@ impl<'r, 'a> Renderer<'r, 'a> {
         self.out.push_str(&format!("<h{level}"));
         if let Some(id) = &id {
             self.out.push_str(" id=\"");
-            escape::html(&mut self.out, id);
+            escape::attr(&mut self.out, id);
             self.out.push('"');
         }
         escape::all_attrs(&mut self.out, &attrs);
@@ -114,11 +114,14 @@ impl<'r, 'a> Renderer<'r, 'a> {
             self.out.push_str("<img src=\"");
             self.href(&url);
             self.out.push_str("\" alt=\"");
-            self.out.push_str(&crate::text::strip_html(&inner));
+            // The inner HTML is escaped as text, and a typographer replacement is HTML
+            // written as is: the attribute's own quote still needs its escape.
+            self.out
+                .push_str(&crate::text::strip_html(&inner).replace('"', "&quot;"));
             self.out.push('"');
             if !title.is_empty() {
                 self.out.push_str(" title=\"");
-                escape::html(&mut self.out, title);
+                escape::attr(&mut self.out, title);
                 self.out.push('"');
             }
             let a = self.attrs_of(n);
@@ -134,7 +137,7 @@ impl<'r, 'a> Renderer<'r, 'a> {
             self.out.push('"');
             if !title.is_empty() {
                 self.out.push_str(" title=\"");
-                escape::html(&mut self.out, title);
+                escape::attr(&mut self.out, title);
                 self.out.push('"');
             }
             self.out.push('>');
