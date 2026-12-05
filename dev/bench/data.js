@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795314564712,
+  "lastUpdate": 1796449548274,
   "repoUrl": "https://github.com/getfugo/fugo",
   "entries": {
     "Benchmark": [
@@ -99108,6 +99108,66 @@ window.BENCHMARK_DATA = {
           {
             "name": "10,000 generated pages: peak memory",
             "value": 551.3,
+            "unit": "MiB",
+            "extra": "10061 pages; median of 5 builds after a warm-up build"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "blackb1rd.mov@gmail.com",
+            "name": "Prachya Saechua",
+            "username": "blackb1rd"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d42bb6cfe4d032e0ab464a24460cb5d381330a5b",
+          "message": "markup, highlight: Write quotes in code as they are, and don't canonify code examples (#252)\n\nThe renderer escaped text, code spans and code blocks like attribute\nvalues, with goldmark's & < > \": a \" in `x=\"1\"` came out as &quot;\n(#231). HTML needs a \" escaped only inside an attribute value, so the\nrenderer now has two escapes: text (& < >) for text and code, attr\n(& < > \") for attribute values. An image's alt text, made from the\nrendered inner HTML, escapes its \" itself, which also keeps a bare \"\nfrom a typographer replacement (leftDoubleQuote = '\"') from ending the\nalt attribute.\n\nHighlighted code follows the same rule: the highlighter wrote Chroma's\n&#34; and &#39; (Go's html.EscapeString) for the quotes of code; it now\nescapes code as text, and attribute values as before.\n\ncanonifyURLs and relativeURLs leave the content of <pre> and <code>\nelements (&lt;pre&gt; in a feed) alone: a URL in a code example stays\nas written. The rewriter matches src=, href=, … anywhere in the output,\nas Go's does; Go left a double-quoted example alone only because\ngoldmark and Chroma escaped its quote, and rewrote one in ' or without\nquotes. The element's own attributes are still rewritten. All 94,180\ncases of the Go oracle keep their result.\n\nThe tests that compare with the Go implementation's frozen output read\nit through ssg_testkit::fixture::go_text_quotes (goldmark's &quot; of\ntext content as \", and in a feed's escaped HTML &amp;quot; as &#34;),\nwhich go_output_as_built_here applies, in a child module of its own.\nThe highlighter's tests compare Chroma's HTML (and the hashes of the\ndocs corpus) with ours after chroma_code_quotes writes our code's\nquotes Chroma's way; both stay byte-identical. The testsite snapshot\nchanges in its plain fence and the feed's copy of it. The testsite and\ndocs-reduced comparisons are unchanged (L2 and L3 compare links and\ndecoded text), so the ratchet needs no entry.\n\nThe Markdown page says what fugo escapes, without pointing at goldmark;\nthe URLs page says code examples are not rewritten; the differences\npage and the markup, highlight and publish READMEs list both.\n\nFixes #231\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-05T12:03:00+07:00",
+          "tree_id": "7152edce850049d90fe46c4ec45447b90fee2cc8",
+          "url": "https://github.com/getfugo/fugo/commit/d42bb6cfe4d032e0ab464a24460cb5d381330a5b"
+        },
+        "date": 1796449545549,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "docs site: build time",
+            "value": 144.8,
+            "unit": "ms",
+            "extra": "335 pages; median of 5 builds after a warm-up build"
+          },
+          {
+            "name": "docs site: peak memory",
+            "value": 99.6,
+            "unit": "MiB",
+            "extra": "335 pages; median of 5 builds after a warm-up build"
+          },
+          {
+            "name": "1,000 generated pages: build time",
+            "value": 153,
+            "unit": "ms",
+            "extra": "1061 pages; median of 5 builds after a warm-up build"
+          },
+          {
+            "name": "1,000 generated pages: peak memory",
+            "value": 104.8,
+            "unit": "MiB",
+            "extra": "1061 pages; median of 5 builds after a warm-up build"
+          },
+          {
+            "name": "10,000 generated pages: build time",
+            "value": 1653.6,
+            "unit": "ms",
+            "extra": "10061 pages; median of 5 builds after a warm-up build"
+          },
+          {
+            "name": "10,000 generated pages: peak memory",
+            "value": 522.9,
             "unit": "MiB",
             "extra": "10061 pages; median of 5 builds after a warm-up build"
           }
