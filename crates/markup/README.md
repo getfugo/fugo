@@ -123,6 +123,10 @@ Contexts (`LinkCtx`/`ImageCtx`, `HeadingCtx`, `CodeBlockCtx`, `BlockquoteCtx`, `
   `<pre><code class="language-x">`; Go fails the page ("no code renderer found").
 - **HTML comments** are dropped under `RawHtml::Omit` (Go's behaviour); the plain goldmark
   `default` instance writes `<!-- raw HTML omitted -->` instead.
+- **Quotes in text and code** are written as they are: text, code spans and code blocks
+  escape only `& < >` (`escape::text`), where goldmark writes a `"` as `&quot;`; attribute
+  values (`escape::attr`, an image's alt text) still escape it. The tests compare Go's HTML
+  through `ssg_testkit::fixture::go_text_quotes`.
 - **Typographer**: goldmark's rules are ported; 2 docs pages still differ on a closing `'`
   at the end of a line inside a paragraph (goldmark's choice there depends on state this
   port does not model).

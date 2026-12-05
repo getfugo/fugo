@@ -1,11 +1,13 @@
 //! `CodeFences::Plain` against Go: the convert oracle's `cjk` configuration renders fences
-//! with `codeFences = false`, i.e. goldmark's own `<pre><code class="language-x">`.
+//! with `codeFences = false`, i.e. goldmark's own `<pre><code class="language-x">`. fugo
+//! writes a `"` of the code as is, where Go writes `&quot;`.
 
 use ssg_base::Value;
 use ssg_markup::{
     CodeFences, ExpandedMarkdown, HighlightOptions, Highlighter, HookError, MarkdownOptions,
     NoHooks, SourceContexts, render,
 };
+use ssg_testkit::fixture::go_text_quotes;
 
 use super::{CONVERT, GoCfg, PAGE, Row, file, html, options, print};
 
@@ -95,12 +97,12 @@ fn plain_fences_equal_go() {
     let o = options(GoCfg::Cjk);
     assert_eq!(o.code_fences, CodeFences::Plain);
 
-    // The testsite's fence (tools/rust-port/i01/testsite.txtar, `content/about.md`), whose
-    // Go output is goldmark's plain fence.
+    // The testsite's fence (tools/rust-port/i01/testsite.txtar, `content/about.md`): goldmark's
+    // plain fence, with the code's quotes as written.
     let testsite = html("```html\n<div class=\"fenced\">\n```\n", &o);
     assert_eq!(
         testsite,
-        "<pre><code class=\"language-html\">&lt;div class=&quot;fenced&quot;&gt;\n</code></pre>\n"
+        "<pre><code class=\"language-html\">&lt;div class=\"fenced\"&gt;\n</code></pre>\n"
     );
 
     // Every fence of the docs corpus, byte-exact; the first 20 docs pages with fences are
@@ -113,7 +115,7 @@ fn plain_fences_equal_go() {
         let Some(want) = &case.html[GoCfg::Cjk as usize] else {
             continue;
         };
-        let want = pres(want);
+        let want = pres(&go_text_quotes(want));
         if want.is_empty() {
             continue;
         }

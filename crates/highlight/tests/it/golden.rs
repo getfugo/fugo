@@ -1,12 +1,13 @@
 //! The Go implementation's HTML for a matrix of options (`tests/data/go-html.json`, from its
 //! `markup/highlight` with Chroma v2.19.0; README): wrappers, line numbers in a table or
 //! inline, highlighted lines, anchors, inline code, classes vs inline styles, styles and the
-//! fallback style, languages Chroma does not know.
+//! fallback style, languages Chroma does not know. Our quotes in code are written as Chroma
+//! wrote them before comparing (`chroma_code_quotes`).
 
 use serde::Deserialize;
 use ssg_config::markup::HighlightConfig;
 use ssg_highlight::{CssMode, Highlight, OptionsArg};
-use ssg_testkit::fixture::{read_json, repo_dir};
+use ssg_testkit::fixture::{chroma_code_quotes, read_json, repo_dir};
 
 #[derive(Deserialize)]
 struct Case {
@@ -26,7 +27,7 @@ fn go_html_matrix() {
         let ours = hl
             .highlight_with(&c.code, &c.lang, OptionsArg::Str(&c.opts))
             .expect("options");
-        if ours != c.html {
+        if chroma_code_quotes(&ours) != c.html {
             failures.push(format!(
                 "lang {:?} opts {:?}\n--- go\n{}\n--- ours\n{}\n",
                 c.lang, c.opts, c.html, ours

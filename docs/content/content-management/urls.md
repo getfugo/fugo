@@ -69,5 +69,8 @@ site can override).
 `canonifyURLs = true`
 : Make root-relative links absolute with `baseURL`.
 
+Both rewrite the URLs after `src=`, `href=`, `srcset=`, `url=` and `action=` in the output,
+but not inside `<pre>` and `<code>` elements: a URL in a code example is shown as written.
+
 In templates, build URLs with `rel_url` (`"/css/main.css" | rel_url`, honouring a base URL
 with a path) and `abs_url`.

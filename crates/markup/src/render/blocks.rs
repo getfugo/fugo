@@ -68,7 +68,7 @@ impl<'r, 'a> Renderer<'r, 'a> {
             }
             self.out.push_str(&format!(" {k}=\""));
             let mut text = String::new();
-            escape::html(&mut text, &escape::value_text(v));
+            escape::attr(&mut text, &escape::value_text(v));
             // Go's html.EscapeString also escapes `'`, and writes `"` as `&#34;`.
             self.out
                 .push_str(&text.replace('\'', "&#39;").replace("&quot;", "&#34;"));
@@ -89,7 +89,7 @@ impl<'r, 'a> Renderer<'r, 'a> {
     ) -> Result<(), MarkupError> {
         if !cb.fenced {
             self.out.push_str("<pre><code>");
-            escape::html(&mut self.out, &cb.literal);
+            escape::text(&mut self.out, &cb.literal);
             self.out.push_str("</code></pre>\n");
             return Ok(());
         }
@@ -139,11 +139,11 @@ impl<'r, 'a> Renderer<'r, 'a> {
         self.out.push_str("<pre><code");
         if !lang.is_empty() {
             self.out.push_str(" class=\"language-");
-            escape::html(&mut self.out, lang);
+            escape::attr(&mut self.out, lang);
             self.out.push('"');
         }
         self.out.push('>');
-        escape::html(&mut self.out, code);
+        escape::text(&mut self.out, code);
         self.out.push_str("</code></pre>\n");
     }
 

@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::Deserialize;
 use ssg_config::markup::HighlightConfig;
 use ssg_highlight::{Highlight, OptionsArg, TokenType};
-use ssg_testkit::fixture::{read_json, repo_dir};
+use ssg_testkit::fixture::{chroma_code_quotes, read_json, repo_dir};
 
 use crate::corpus::{self, Item, Opts};
 
@@ -191,7 +191,10 @@ fn docs_corpus() {
     for item in &items {
         *by_source.entry(format!("{:?}", item.source)).or_default() += 1;
         let html = render(&hl, item);
-        for class in classes_in(&html) {
+        // As Chroma wrote it, with the quotes of the code escaped: the hash is of that, and
+        // a `class="…"` in the code is not an attribute.
+        let chroma = chroma_code_quotes(&html);
+        for class in classes_in(&chroma) {
             assert!(
                 chroma_classes.contains(class) || is_wrapper_class(class),
                 "{}: class {class:?} is not Chroma's",
@@ -208,7 +211,7 @@ fn docs_corpus() {
         ours_html.insert(item.html_key.clone(), html.clone());
         if let Some(want) = go_html.get(item.html_key.as_str()) {
             compared += 1;
-            if corpus::fnv(&[&html]) == *want {
+            if corpus::fnv(&[&chroma]) == *want {
                 identical += 1;
             }
         }

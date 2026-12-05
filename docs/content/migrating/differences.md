@@ -62,6 +62,8 @@ Some flags
 - Settings that the Go implementation ignores silently (a `[caches]` entry that is not a table, an output format
   without a media type) are errors.
 - `build.version` is fugo's version.
+- `canonifyURLs` and `relativeURLs` leave the content of `<pre>` and `<code>` elements alone,
+  so a code example's URLs are shown as written; the Go implementation rewrote some of them.
 - Images published as they are (page resources, assets, static files) lose their metadata:
   EXIF with the GPS position, XMP, IPTC and comments. `[imaging] stripMetadata = false` keeps
   it; see [Image metadata](/configuration/imaging/#image-metadata).
@@ -94,5 +96,8 @@ When you compare a fugo build with the Go implementation's, these are normal:
   `[imaging] stripMetadata = false`.
 - **Highlighted code**: the same colours and classes, with a few differences in span structure.
 - **Typography**: characters where the Go implementation writes entities (`’` for `&rsquo;`).
+- **Quotes in Markdown text and code**: `"` and `'` as written, where the Go implementation
+  writes `&quot;` in text and `&#34;` and `&#39;` in highlighted code. Attribute values escape
+  them in both.
 - **Sort order** of titles in some languages: fugo uses newer Unicode collation data.
 - The `generator` meta tag names fugo.
