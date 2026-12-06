@@ -216,7 +216,7 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter", "fmt"] }
 # ── cli & serve (serve only in T71) ──
 clap = { version = "4.6", features = ["derive", "env"] }
 notify = "8.2"
-notify-debouncer-full = "0.7"
+notify-debouncer-full = "0.8"
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
 # serve's proxies (`--proxy`, `[[server.proxies]]`): hyper's HTTP/1 client, on tokio through
 # hyper-util's `TokioIo` (both locked through axum; `client` adds want and try-lock)
